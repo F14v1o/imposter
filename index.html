@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Imposter Partyspiel</title>
+<meta name="description" content="Deutsches Imposter-Partyspiel für ein Handy, das herumgereicht wird. Namen eingeben, 1 oder 2 Imposter wählen, geheimes Wort aufdecken, diskutieren, abstimmen und auflösen. 200 Wörter in 10 Kategorien, tomatenrote Gestaltung mit runden Figuren. Ähnlich wie Undercover oder Wer ist der Spion.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ff5436;--ink:#2b0912;--pink:#ffc9d8;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;max-width:560px;margin:auto;padding:20px 16px 24px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font:400 44px/1.05 "Lilita One",Impact,sans-serif;margin:0;overflow-wrap:anywhere}
+h2{font-size:23px}
+p{margin:0}
+button,input{font:inherit;color:inherit;border:0;border-radius:14px;min-height:48px}
+button{cursor:pointer;background:var(--card);padding:8px 16px;font-weight:800;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+.go{background:var(--ink);color:#fff;font:400 23px "Lilita One",Impact,sans-serif;min-height:62px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}
+[aria-pressed=true]{background:var(--ink);color:#fff}
+section{display:grid;gap:10px}
+.end{margin-top:auto;display:grid;gap:10px}
+.mid{text-align:center;justify-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.crowd{display:flex;justify-content:center;margin:0 -16px;background:var(--pink);padding:22px 12px 0;overflow:hidden;border-radius:0 0 28px 28px;margin-top:-20px}
+.crowd svg{width:27%;margin:0 -2.5%;display:block}.crowd svg:nth-child(odd){margin-top:22px}
+.add{display:flex;gap:8px}.add input{flex:1;background:#fff;padding:0 16px}
+.add button{background:var(--ink);color:#fff}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+li{background:#fff;border-radius:14px;display:flex;align-items:center;padding-left:8px;gap:6px}
+li svg,.vote svg{width:34px;height:38px;flex:none}
+li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li button{background:none;padding:0;width:44px;font-size:22px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cats button,.vote button{padding:8px 10px}
+.vote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.vote button{display:flex;align-items:center;gap:8px;text-align:left;overflow-wrap:anywhere}
+.deck{position:relative;flex:1;min-height:390px;max-height:560px;background:#fff;border-radius:28px;overflow:hidden}
+.secret{position:absolute;inset:auto 0 0;height:58%;display:grid;align-content:center;justify-items:center;gap:8px;text-align:center;padding:16px}
+.secret b{font:400 clamp(28px,9vw,42px)/1.08 "Lilita One",Impact,sans-serif;hyphens:auto;overflow-wrap:anywhere}
+.cover{position:absolute;inset:0;width:100%;height:100%;border-radius:28px;background:var(--pink);display:grid;justify-items:center;align-content:center;gap:14px;transition:transform .22s;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cover svg{width:min(48%,190px);pointer-events:none}.cover.up{transform:translateY(-60%)}
+.time{font:400 88px/1 "Lilita One",Impact,sans-serif;font-variant-numeric:tabular-nums}
+.box{background:var(--pink);border-radius:28px;padding:22px 16px;width:100%;display:grid;gap:10px;justify-items:center}
+.found{display:flex;justify-content:center;gap:20px}.found div{width:130px}.found svg{width:100%}
+.found b{font:400 26px/1.1 "Lilita One",Impact,sans-serif;display:block;overflow-wrap:anywhere}
+</style>
+<main id="app"></main>
+<script>{
+const W={
+"Essen":"Pizza,Fondue,Raclette,Spaghetti,Sushi,Hamburger,Döner,Lasagne,Pommes frites,Bratwurst,Pfannkuchen,Käsekuchen,Schokolade,Popcorn,Spiegelei,Lebkuchen,Croissant,Knoblauch,Wassermelone,Ananas",
+"Tiere":"Elefant,Pinguin,Giraffe,Krokodil,Igel,Fledermaus,Tintenfisch,Papagei,Känguru,Eichhörnchen,Schildkröte,Flamingo,Hai,Biene,Kamel,Faultier,Wolf,Chamäleon,Schnecke,Murmeltier",
+"Orte":"Flughafen,Krankenhaus,Kino,Friedhof,Schwimmbad,Bibliothek,Casino,Zoo,Supermarkt,Bahnhof,Gefängnis,Tankstelle,Museum,Kirche,Baustelle,Campingplatz,Leuchtturm,Aquarium,Sauna,Fitnesscenter",
+"Berufe":"Feuerwehrmann,Zahnarzt,Pilot,Koch,Lehrer,Coiffeur,Polizist,Astronaut,Bäcker,Richter,Clown,Metzger,Taxifahrer,Gärtner,Detektiv,Bademeister,Elektriker,Schauspieler,Landwirt,Tätowierer",
+"Gegenstände":"Regenschirm,Zahnbürste,Kühlschrank,Staubsauger,Taschenlampe,Schere,Spiegel,Wecker,Koffer,Kerze,Hammer,Brille,Föhn,Toaster,Kopfhörer,Fernbedienung,Teppich,Schlüssel,Rucksack,Korkenzieher",
+"Sport und Hobby":"Fussball,Tennis,Skifahren,Boxen,Schach,Yoga,Klettern,Surfen,Bowling,Golf,Angeln,Tauchen,Karaoke,Fallschirmspringen,Eishockey,Reiten,Stricken,Tischtennis,Marathon,Trampolin",
+"Länder und Städte":"Schweiz,Japan,Ägypten,Brasilien,Australien,Italien,Island,Mexiko,Indien,Griechenland,Kanada,Thailand,Paris,New York,London,Venedig,Dubai,Las Vegas,Rom,Barcelona",
+"Natur und Wetter":"Vulkan,Regenbogen,Wasserfall,Wüste,Gewitter,Gletscher,Insel,Erdbeben,Schneemann,Nebel,Mond,Dschungel,Lawine,Höhle,Kaktus,Sonnenuntergang,Tornado,Pilz,Lagerfeuer,Sternschnuppe",
+"Feste und Freizeit":"Weihnachtsbaum,Hochzeit,Geburtstag,Halloween,Silvester,Osterhase,Feuerwerk,Adventskalender,Fasnacht,Flohmarkt,Konzert,Achterbahn,Picknick,Junggesellenabschied,Escape Room,Grillparty,Zaubershow,Festival,Schatzsuche,Klassentreffen",
+"Technik und Verkehr":"Roboter,Drohne,Helikopter,U-Boot,Traktor,Motorrad,Rakete,Strassenbahn,Heissluftballon,Laptop,Smartwatch,Drucker,Mikrowelle,Fahrrad,Kreuzfahrtschiff,Seilbahn,Rolltreppe,Navi,Passwort,Selfie"};
+const C=Object.keys(W),COL=["#1f9e8f","#ffb01f","#3d6be0","#e23b74","#7a4a2b","#8a5bd1","#58a83a","#f07a28"];
+const E=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";"),R=n=>Math.floor(Math.random()*n);
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const guy=(i,mask)=>`<svg viewBox="0 0 100 112" aria-hidden="true"><path d="M10 112V52a40 44 0 0 1 80 0v60z" fill="${COL[i%8]}"/><path d="M70 14a40 44 0 0 1 20 38v60H72q12-52-2-98z" fill="#2b0912" opacity=".18"/>${mask?'<path d="M9 44q41-14 82 0v18q-22 12-35-3h-12q-13 15-35 3z" fill="#2b0912"/>':''}<ellipse cx="35" cy="53" rx="8" ry="${mask?5:9}" fill="#fff"/><ellipse cx="65" cy="53" rx="8" ry="${mask?5:9}" fill="#fff"/><circle cx="${mask?39:36}" cy="54" r="4" fill="#2b0912"/><circle cx="${mask?69:66}" cy="54" r="4" fill="#2b0912"/><path d="${mask?'M42 80q14 6 20-6':'M40 76q10 10 20 0'}" fill="none" stroke="#2b0912" stroke-width="4" stroke-linecap="round"/></svg>`;
+const app=document.getElementById("app"),KEY="imposter-de";
+let S={view:"setup",names:[],n:1,hint:true,min:5,cats:[...C],used:[]},msg="",tick;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.names))Object.assign(S,d)}catch{}
+const save=()=>{try{const{names,n,hint,min,cats,used}=S;localStorage.setItem(KEY,JSON.stringify({names,n,hint,min,cats,used}))}catch{}};
+const need=()=>S.n===2?5:3;
+const left=()=>Math.max(0,S.run?S.endAt-Date.now():S.rest);
+const clock=()=>{const s=Math.ceil(left()/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const pick=(id,on,t)=>`<button id="${id}" aria-pressed="${on}">${t}</button>`;
+const V={
+setup(){const k=S.names.length,miss=need()-k;return `
+<div class="crowd">${[0,1,2,3].map(i=>guy(i,i===2)).join("")}</div>
+<div><h1>Imposter</h1><p>Alle kennen das Wort. Nur der Imposter nicht.</p></div>
+<section><h2>Wer spielt mit?</h2>
+<form class="add"><input id="name" maxlength="16" placeholder="Name eingeben" aria-label="Name" autocomplete="off" enterkeyhint="done"><button id="addbtn">Dazu</button></form>
+<p role="status" ${msg?"":"hidden"}>${E(msg)}</p>
+${k?`<ul>${S.names.map((x,i)=>`<li>${guy(i)}<span>${E(x)}</span><button id="del-${i}" aria-label="${E(x)} entfernen">×</button></li>`).join("")}</ul>`:""}</section>
+<section><h2>Wie viele Imposter?</h2><div class="row">${pick("n-1",S.n===1,"1 Imposter")}${pick("n-2",S.n===2,"2 Imposter")}</div></section>
+<section><h2>Tipp für den Imposter</h2><div class="row">${pick("h-1",S.hint,"Kategorie zeigen")}${pick("h-0",!S.hint,"Kein Tipp")}</div></section>
+<section><h2>Diskussionszeit</h2><div class="row">${[0,3,5,8].map(m=>pick("m-"+m,S.min===m,m?m+" Min.":"Ohne")).join("")}</div></section>
+<section><h2>Kategorien</h2><div class="cats">${C.map((c,i)=>pick("c-"+i,S.cats.includes(c),c)).join("")}</div></section>
+<div class="end"><button class="go" id="start" ${miss>0||!S.cats.length?"disabled":""}>${miss>0?`Noch ${miss} ${miss===1?"Name":"Namen"} nötig`:S.cats.length?"Runde starten":"Kategorie wählen"}</button></div>`},
+pass(){const p=S.names[S.at];return `
+<div><p>Spieler ${S.at+1} von ${S.names.length}</p><h1>${E(p)}</h1><p>Handy nehmen und niemanden mitschauen lassen.</p></div>
+<div class="deck"><div class="secret" id="secret" aria-live="polite"></div><button class="cover" id="cover">${guy(S.at)}<span>Gedrückt halten zum Aufdecken</span></button></div>
+<div class="end"><button class="go" id="next" ${S.seen?"":"disabled"}>${S.at+1<S.names.length?"Weiter an "+E(S.names[S.at+1]):"Diskussion starten"}</button><button id="quit">Runde abbrechen</button></div>`},
+talk(){return `
+<section class="mid"><h1>${E(S.names[S.first])} beginnt</h1><p>Reihum sagt jeder ein Wort, das zum geheimen Wort passt. Danach diskutiert ihr.</p></section>
+${S.min?`<div class="box mid"><div class="time" id="time" role="timer">${clock()}</div><div class="row"><button id="pause">${S.run?"Pause":"Fortsetzen"}</button><button id="more">+1 Min.</button></div></div>`:""}
+<section class="mid"><h2>${S.n===2?"Wen verdächtigt ihr? Wählt zwei.":"Wen verdächtigt ihr?"}</h2>
+<div class="vote">${S.names.map((x,i)=>pick("v-"+i,S.votes.includes(i),guy(i)+`<span>${E(x)}</span>`)).join("")}</div></section>
+<div class="end"><button class="go" id="solve" ${S.votes.length===S.n?"":"disabled"}>Auflösen</button><button id="again">Karten nochmals ansehen</button></div>`},
+end(){const hit=S.imp.filter(i=>S.votes.includes(i)).length,all=hit===S.n;return `
+<section class="mid"><h1>${all?"Erwischt!":hit?"Einer ist entkommen!":S.n===2?"Beide entkommen!":"Entkommen!"}</h1>
+<p>${all?"Letzte Chance: Errät "+(S.n===2?"einer der Imposter":"der Imposter")+" das Wort, gewinnt er trotzdem.":S.n===2?"Die Imposter gewinnen diese Runde.":"Der Imposter gewinnt diese Runde."}</p></section>
+<div class="box mid"><p>${S.n===2?"Die Imposter waren":"Der Imposter war"}</p><div class="found">${S.imp.map(i=>`<div>${guy(i,1)}<b>${E(S.names[i])}</b></div>`).join("")}</div></div>
+<section class="mid">${S.open?`<p>Das Wort war</p><h1>${S.word}</h1>`:`<button id="word">Geheimes Wort zeigen</button>`}</section>
+<div class="end"><button class="go" id="start">Nächste Runde</button><button id="quit">Spieler und Einstellungen</button></div>`}};
+function draw(top){const f=document.activeElement?.id;app.innerHTML=V[S.view]();if(top)scrollTo(0,0);else if(f)document.getElementById(f)?.focus({preventScroll:true});
+clearInterval(tick);if(S.view==="talk"&&S.min)tick=setInterval(()=>{const t=document.getElementById("time");if(t)t.textContent=left()?clock():"Zeit!"},250);
+if(S.view==="pass")hold();save()}
+function start(){let pool=S.cats.flatMap(c=>W[c].split(",").map(w=>[c,w])),fresh=pool.filter(x=>!S.used.includes(x[1]));
+if(!fresh.length){S.used=S.used.filter(u=>!pool.some(x=>x[1]===u));fresh=pool}
+[S.cat,S.word]=fresh[R(fresh.length)];S.used.push(S.word);
+S.imp=mix(S.names.map((_,i)=>i)).slice(0,S.n);S.first=R(S.names.length);Object.assign(S,{view:"pass",at:0,seen:false,votes:[],open:false,talked:false});draw(1)}
+function talk(){if(!S.talked){S.rest=S.min*6e4;S.talked=true}S.run=S.rest>0;S.endAt=Date.now()+S.rest;S.view="talk";draw(1)}
+function hold(){const c=document.getElementById("cover"),s=document.getElementById("secret");
+const up=()=>{const im=S.imp.includes(S.at);s.innerHTML=im?`<p>Du bist der</p><b>Imposter</b><p>${S.hint?"Kategorie: "+S.cat:"Lass dir nichts anmerken."}${S.n===2?"<br>Es gibt noch einen zweiten.":""}</p>`:`<p>Dein Wort</p><b lang="de">${S.word}</b><p>Kategorie: ${S.cat}</p>`;c.classList.add("up");S.seen=true};
+const down=()=>{c.classList.remove("up");if(S.seen)document.getElementById("next").disabled=false};
+c.onpointerdown=e=>{if(e.button)return;try{c.setPointerCapture(e.pointerId)}catch{}up()};
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=c.onblur=down;c.oncontextmenu=e=>e.preventDefault();
+c.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();if(!e.repeat)up()}};c.onkeyup=down}
+app.addEventListener("submit",e=>{e.preventDefault();const f=document.getElementById("name"),v=f.value.trim();msg="";
+if(v){if(S.names.some(x=>x.toLowerCase()===v.toLowerCase()))msg=v+" ist schon dabei.";else if(S.names.length>=20)msg="Maximal 20 Spieler.";else S.names.push(v)}
+draw();document.getElementById("name").focus({preventScroll:true})});
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const[k,v]=b.id.split("-"),i=+v;
+if(["addbtn","cover"].includes(k))return;
+const typed=document.getElementById("name")?.value;
+if(k==="start")return start();
+if(k==="quit"){S.view="setup";return draw(1)}
+if(k==="next"){if(S.at+1<S.names.length){S.at++;S.seen=false;return draw(1)}return talk()}
+if(k==="solve"){S.view="end";return draw(1)}
+if(k==="again"){S.rest=left();S.run=false;S.view="pass";S.at=0;S.seen=false;return draw(1)}
+if(k==="del"){S.names.splice(i,1);msg=""}
+if(k==="n")S.n=i;if(k==="h")S.hint=!!i;if(k==="m")S.min=i;
+if(k==="c")S.cats=S.cats.includes(C[i])?S.cats.filter(x=>x!==C[i]):[...S.cats,C[i]];
+if(k==="v")S.votes=S.votes.includes(i)?S.votes.filter(x=>x!==i):[...S.votes,i].slice(-S.n);
+if(k==="pause"){if(S.run){S.rest=left();S.run=false}else if(S.rest>0){S.endAt=Date.now()+S.rest;S.run=true}}
+if(k==="more"){S.rest=left()+6e4;S.endAt=Date.now()+S.rest;S.run=true}
+if(k==="word")S.open=true;
+draw();const f=document.getElementById("name");if(f&&typed)f.value=typed});
+draw();
+}</script></body></html>
